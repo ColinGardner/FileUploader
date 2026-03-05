@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx-build/package-solution.schema.json",
+  "solution": {
+    "name": "posa-spfx-wp-fileuploader-client-side-solution",
+    "id": "2c130c78-7ea4-4c85-8569-f3abd0705f32",
+    "version": "1.2026.3.1",
+    "includeClientSideAssets": true,
+    "skipFeatureDeployment": true,
+    "isDomainIsolated": false,
+    "developer": {
+      "name": "",
+      "websiteUrl": "",
+      "privacyUrl": "",
+      "termsOfUseUrl": "",
+      "mpnId": "Undefined-1.18.0"
+    },
+    "metadata": {
+      "shortDescription": {
+        "default": "posa-spfx-wp-fileuploader description"
+      },
+      "longDescription": {
+        "default": "posa-spfx-wp-fileuploader description"
+      },
+      "screenshotPaths": [],
+      "videoUrl": "",
+      "categories": [],
+      "releaseDate": "5 March 2026"
+    },
+    "features": [
+      {
+        "title": "posa-spfx-wp-fileuploader Feature",
+        "description": "The feature that activates elements of the posa-spfx-wp-fileuploader solution.",
+        "id": "c66729bf-511c-455e-a966-271f80149533",
+        "version": "1.0.0.0"
+      }
+    ]
+  },
+  "paths": {
+    "zippedPackage": "solution/posa-spfx-wp-fileuploader.sppkg"
+  }
+}
