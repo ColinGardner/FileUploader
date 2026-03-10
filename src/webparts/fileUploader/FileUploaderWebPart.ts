@@ -11,10 +11,9 @@ import { IFieldInfo, ISiteUserInfo, IWebInfo, SPFI, SPFx, spfi  } from '@pnp/sp/
 import { ContextInfo, EnvironmentInfo, PropertiesInfo } from './common/ConfigClasses';
 import { PropertyFieldListPicker, PropertyFieldListPickerOrderBy } from '@pnp/spfx-property-controls';
 
-
 export interface IFileUploaderWebPartProps {
     webPartTitle: string;                         // The web part title text.
-	libraryId: string | string[];                 // The unique ID of the library (in our case the value will be a string as we are only selecting one library).
+	libraryId: string | string[];                 // The unique ID of the library (in our case the value will be a string as we are only selecting one library).   
 }
 
 export default class FileUploaderWebPart extends BaseClientSideWebPart<IFileUploaderWebPartProps> {
@@ -73,13 +72,13 @@ export default class FileUploaderWebPart extends BaseClientSideWebPart<IFileUplo
 
 	// Context Information passed to the React component.  This is environmental information that will not change for this each web part instance.
     private get contextInfo(): ContextInfo {
-        return new ContextInfo(this.context, this._sp, this._webInfo)
+        return new ContextInfo(this.context, this._sp, this._webInfo);
     }
 
 	// Dynamic environment information passed to the main React component.  This is environmental information that could change, such as when the user resizes 
     // their browser or switches between page edit and view mode, or changes the layout of the page or even the colour theme of the site.
     private get environmentInfo(): EnvironmentInfo {
-        return new EnvironmentInfo(this._theme, this.width, this.displayMode)
+        return new EnvironmentInfo(this._theme, this.width, this.displayMode);
     }
 
 	public render(): void {

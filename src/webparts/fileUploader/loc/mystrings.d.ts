@@ -7,6 +7,14 @@ declare interface IFileUploaderWebPartStrings {
 	LIBRARY: string;
 	WEB_PART_TITLE: string;
 	DROP_FILES: string;
+	NOT_PDF_MSG: string;
+	SAVE: string;
+	CLOSE: string;
+	CANCEL: string;
+	SET_DOCUMENT_PROPERTIES: string;
+	AN_ERROR_HAS_OCCURRED: string;
+	ERROR_OCCURRED_REVIEW_CONSOLE_MSG: string;
+	SELECT_A_DATE: string;
 }
 
 declare module 'FileUploaderWebPartStrings' {

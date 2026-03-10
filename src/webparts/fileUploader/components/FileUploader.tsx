@@ -1,9 +1,12 @@
 import * as React from 'react';
-import { ContextInfo, EnvironmentInfo, PropertiesInfo } from '../common/ConfigClasses';
-import { ActionButton, Icon, TextField } from '@fluentui/react';
+import { ContextInfo, EnvironmentInfo, ProcessingOutcome, PropertiesInfo } from '../common/ConfigClasses';
+import { ActionButton, Icon, MessageBar, MessageBarType, TextField } from '@fluentui/react';
 import strings from 'FileUploaderWebPartStrings';
 import { DisplayMode } from '@microsoft/sp-core-library';
 import { DragDropFiles } from "@pnp/spfx-controls-react/lib/DragDropFiles";
+import { GeneralUtilities } from '../common/GeneralUtilities';
+import { PropertiesDialog } from './PropertiesDialog';
+import { FieldTypes, IFieldInfo } from '@pnp/sp/presets/all';
 
 
 export interface IFileUploaderProps {
@@ -14,7 +17,8 @@ export interface IFileUploaderProps {
 }
 
 export interface IFileUploaderState {
-	files: any;
+	file: File;
+	outcome: ProcessingOutcome;
 }
 
 export default class FileUploader extends React.Component<IFileUploaderProps, IFileUploaderState> {
@@ -24,7 +28,7 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
 	// Class Constructor: Just initialises state properties.
 	public constructor(props: any) {
 		super(props);    
-		this.state = { files: null};
+		this.state = { file: null, outcome: null};
 	}
 
 	// Provides shortcut access to the ContextInfo object.
@@ -52,12 +56,20 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
 		return this.propertiesInfo.libraryId;
 	}
 
-	private get files(): any {
-		return this.state.files;
+	private get outcome(): ProcessingOutcome {
+		return this.state.outcome;
 	}
 
-	private set files(value: any) {
-		this.setState({files: value});
+	private set outcome(value: ProcessingOutcome) {
+		this.setState({outcome: value})
+	}
+
+	private get file(): File {
+		return this.state.file;
+	}
+
+	private set file(value: File) {
+		this.setState({file: value});
 	}
 
 	// Returns the web part title control for use when in normal page-view mode, as a simple <div> element with appropriately styled text.
@@ -96,29 +108,9 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
         return  <input
 					ref={this.fileInputRef}
 					type="file"
-					style={{ display: 'none' }}
-					multiple
-					onChange={(event: React.ChangeEvent<HTMLInputElement>) => {                       
-						if (event.target.files && event.target.files.length > 0) {
-							this.files = event.target.files;
-						}
-						else if (this.files) {
-							this.files = null;
-						}
-							//console.log(event.target.files);
-
-						//     this.props.processingMsg(strings.UPLOADING_PLEASE_WAIT)
-						//     DataUtilities.UploadDocuments(this.contextInfo, this.docSet, this.folder, event.target.files).then(_ => {
-						//         this.initialise().catch((reason: any) => {
-						//             console.log(reason);
-						//         });
-						//         this.props.processingMsg("");
-						//     }).catch((reason: any) => {
-						//         console.log(reason);
-						//         this.props.processingMsg("");
-						//     }) 
-						// }
-						
+					style={{ display: 'none' }}					
+					onChange={(event: React.ChangeEvent<HTMLInputElement>) => {  
+						this.file = event.target.files?.[0] || null;														
 					}}
 				/>                       
     }
@@ -135,16 +127,121 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
 					styles={{root: {fontSize: 20}, icon: {fontSize: 20}}}
 					iconProps={{iconName: "CloudUpload"}}
 					onClick={() => {
-						this.fileInputRef.current.click();
+						const input = this.fileInputRef.current;
+						input.value = "";
+						input.click();
 					}}
 				>
 					{strings.DROP_FILES}
 				</ActionButton>
 	}
+
+
+	private get hasFile(): boolean {
+		if (this.file) {
+			
+			return true;
+		}
+		else {
+			return false;
+		}
+	}
+
+
+	private get isPdf(): boolean {
+		if (this.file) {
+			return GeneralUtilities.IsPDF(this.file.name);
+		}
+		else {
+			return false;
+		}
+	}
+
+	private get notPdfWarningMessageBar(): JSX.Element {
+		if (this.hasFile && !this.isPdf) {
+			return 	<MessageBar 
+						messageBarType={MessageBarType.warning}
+						onDismiss={() => {
+							this.file = null;
+						}}
+					>
+						{strings.NOT_PDF_MSG}
+					</MessageBar>
+		}
+		else {
+			return null;
+		}
+	}
+
+	private get outcomeMessageBar(): JSX.Element {
+		if (this.outcome) {
+			return 	<MessageBar 
+						messageBarType={this.outcome.messageType}
+						onDismiss={() => {
+							this.setState({outcome: null, file: null})
+						}}
+					>
+						{this.outcome.msg}
+					</MessageBar>
+		}
+		else {
+			return null;
+		}
+	}
+
+	private get listFields(): IFieldInfo[] {
+		return this.propertiesInfo.listFields;
+	}
+
+	private get fields(): IFieldInfo[] {
+		const fields: Array<IFieldInfo> = new Array<IFieldInfo>();
+
+		const titleFld: IFieldInfo = this.listFields.find(f => f.InternalName === "Title");
+		fields.push(titleFld);
+		
+		const dateFld: IFieldInfo = this.listFields.find(f => f.FieldTypeKind === FieldTypes.DateTime && !f.ReadOnlyField)
+		if (dateFld) {
+			fields.push(dateFld);
+		}
+
+		const mmsField: IFieldInfo = this.listFields.find(f => GeneralUtilities.IsMMSFieldSingle(f));
+		if (mmsField) {
+			fields.push(mmsField);
+		}
+
+		return fields;
+	}
+
+	private get propertiesDialog(): JSX.Element {
+		if (this.hasFile && this.isPdf) {
+			return 	<PropertiesDialog
+						file={this.file}
+						contextInfo={this.contextInfo}
+						libraryId={this.propertiesInfo.libraryId}
+						listFields={this.fields}
+						onClose={() => {
+							this.file = null;
+						}}
+						onOutcome={(outcome: ProcessingOutcome) => {
+							this.setState({outcome: outcome, file: null});
+							if (outcome.success) {
+								setTimeout(() => {
+									this.outcome = null;
+								}, 3000)
+							}							
+						}}
+					/>;
+		}
+		else {
+			return null;
+		}
+	}
 	
 
 	private get dragDropContainer(): JSX.Element {
 		return 	<div style={{width: this.environmentInfo.webPartWidth}}>
+					{this.notPdfWarningMessageBar}
+					{this.outcomeMessageBar}
 					<div style={{padding: 12,  border: `dashed 2px ${this.environmentInfo.theme.palette.themePrimary}`, height: 150}}>
 						<table cellPadding={0} cellSpacing={0} style={{width: "100%"}}>
 							<tr>
@@ -166,18 +263,18 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
 	private get fileUploadControl(): JSX.Element {
 		return 	<DragDropFiles 
 						dropEffect="copy" 
-						enable={true}  
+						enable={true}  						
 						onDrop={(files: any) => {
 							if (files && files.length > 0) {
-								this.files = files;
+								this.file = files;
 							}
-							else if (this.files) {
-								this.files = null;
+							else if (this.file) {
+								this.file = null;
 							}
 						}}
 				>
 							{this.dragDropContainer}
-				</DragDropFiles>
+				</DragDropFiles>;
 	}
 
 	private get childControls(): JSX.Element {
@@ -185,6 +282,7 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
 					{this.titleTextControl}
 					{this.fileUploadControl}
 					{this.fileUploadControlInput}
+					{this.propertiesDialog}
 				</>;
 	}
 
