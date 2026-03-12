@@ -15,7 +15,9 @@ define([], function() {
 		"SET_DOCUMENT_PROPERTIES": "Set Document Properties",
 		"AN_ERROR_HAS_OCCURRED": "An error has occured",
 		"ERROR_OCCURRED_REVIEW_CONSOLE_MSG" : "Please check you browser console for details",
-		"SELECT_A_DATE": "Select a date"
+		"SELECT_A_DATE": "Select a date",
+		"FILE_UPLOADED": "File uploaded",
+		"FILE_UPLOADED_MESSAGE": "The file was successfully uploaded"
 
 	}
 });

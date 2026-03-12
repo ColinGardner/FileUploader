@@ -15,6 +15,8 @@ declare interface IFileUploaderWebPartStrings {
 	AN_ERROR_HAS_OCCURRED: string;
 	ERROR_OCCURRED_REVIEW_CONSOLE_MSG: string;
 	SELECT_A_DATE: string;
+	FILE_UPLOADED: string;
+	FILE_UPLOADED_MESSAGE: string;
 }
 
 declare module 'FileUploaderWebPartStrings' {

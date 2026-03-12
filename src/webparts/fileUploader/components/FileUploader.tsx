@@ -138,8 +138,7 @@ export default class FileUploader extends React.Component<IFileUploaderProps, IF
 
 
 	private get hasFile(): boolean {
-		if (this.file) {
-			
+		if (this.file) {			
 			return true;
 		}
 		else {

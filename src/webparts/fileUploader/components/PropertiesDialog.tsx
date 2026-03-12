@@ -2,7 +2,7 @@ import * as React from 'react';
 import strings from 'FileUploaderWebPartStrings';
 import { ContextualMenu, Dialog, DialogType, IDialogContentProps, MessageBarType, PrimaryButton, Separator} from 'office-ui-fabric-react';
 import { ContextInfo, FieldPropertyMapping, ProcessingOutcome } from '../common/ConfigClasses';
-import { IFieldInfo } from '@pnp/sp/presets/all';
+import { IFieldInfo, IFileAddResult } from '@pnp/sp/presets/all';
 import { FieldControl } from './FieldControl';
 
 
@@ -90,10 +90,18 @@ export class PropertiesDialog extends React.Component<IPropertiesDialogProps, IP
     }
 
 
-    private async saveDocument(): Promise<void> {        
-        const addRes = await this.contextInfo.sp.web.lists.getById(this.props.libraryId).rootFolder.files.addUsingPath("", this.props.file, {Overwrite: true});
-        const outcome: ProcessingOutcome = new ProcessingOutcome(null, MessageBarType.success, "File Uploaded");
-        this.props.onOutcome(outcome);
+    private async saveDocument(): Promise<void> {  
+        try {
+            const file = this.props.file;
+            const res: IFileAddResult = await this.contextInfo.sp.web.lists.getById(this.props.libraryId).rootFolder.files.addUsingPath(file.name, file, {Overwrite: true});
+            const outcome: ProcessingOutcome = new ProcessingOutcome(res, MessageBarType.success, strings.FILE_UPLOADED_MESSAGE, strings.FILE_UPLOADED);
+            this.props.onOutcome(outcome);
+        }
+        catch (error: any) {
+            const errorOutcome: ProcessingOutcome = ProcessingOutcome.ErrorOutcome(error, "Whilst attempting to upload the file")
+            this.props.onOutcome(errorOutcome);
+        }
+       
     }
   
 
